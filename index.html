@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Strive Math · Grade 8 Common Core</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;background:#05080f;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  body{display:flex;justify-content:center;align-items:flex-start;padding:24px 16px 40px;}
+  .wrap{width:100%;max-width:780px;background:#05080f;border-radius:24px;overflow:hidden;position:relative;border:0.5px solid #0f1e35;}
+  #sc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;}
+
+  /* topbar */
+  .topbar{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem 0.5rem;}
+  .logo-img{height:32px;width:auto;display:block;}
+  .badge{font-size:10px;color:#8ab0d8;background:rgba(10,22,45,0.95);border:0.5px solid #1a3a60;border-radius:100px;padding:5px 14px;letter-spacing:0.07em;text-transform:uppercase;}
+
+  /* divider */
+  .divider{position:relative;z-index:4;height:0.5px;background:linear-gradient(90deg,transparent,#0f2a48 30%,#0f2a48 70%,transparent);margin:0 2rem;}
+
+  /* galaxy */
+  .stage{position:relative;z-index:3;width:100%;height:440px;}
+  .pw{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translate(-50%,-50%);transition:opacity 0.38s ease;}
+  .pw.dimmed{opacity:0.15;}
+  .pw.active{opacity:1;}
+  .psvg{transition:transform 0.3s cubic-bezier(.34,1.4,.64,1);display:block;}
+  .pw:hover .psvg{transform:scale(1.1);}
+  .pw.active .psvg{transform:scale(1.15);}
+  .plabel{font-size:10px;font-weight:600;margin-top:6px;text-align:center;line-height:1.35;pointer-events:none;letter-spacing:0.03em;max-width:78px;}
+
+  /* hint */
+  .hint{text-align:center;font-size:10px;color:#2e4d6e;padding:0.15rem 0 0.5rem;position:relative;z-index:4;letter-spacing:0.07em;text-transform:uppercase;}
+
+  /* panel */
+  .dpanel{position:relative;z-index:5;margin:0 1.5rem 1.5rem;border-radius:16px;border:0.5px solid #132540;background:#060d1a;overflow:hidden;max-height:0;transition:max-height 0.55s cubic-bezier(0.4,0,0.2,1);}
+  .dpanel.open{max-height:420px;}
+  .dscroll{overflow-y:auto;padding:1.4rem 1.6rem;max-height:420px;}
+  .dscroll::-webkit-scrollbar{width:4px;}
+  .dscroll::-webkit-scrollbar-track{background:transparent;}
+  .dscroll::-webkit-scrollbar-thumb{background:#132540;border-radius:2px;}
+  .dhead{display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:1rem;border-bottom:0.5px solid #0d1e35;}
+  .dtitle{font-size:15px;font-weight:600;color:#eef4ff;}
+  .dcount{font-size:11px;color:#4a6a8a;margin-left:2px;}
+  .dcode{font-size:10px;font-family:'SF Mono','Fira Code',monospace;margin-left:auto;background:#03080f;padding:3px 10px;border-radius:6px;border:0.5px solid #0d2030;letter-spacing:0.05em;}
+  .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .oitem{background:#030810;border:0.5px solid #0b1c30;border-radius:10px;padding:0.7rem 0.9rem;opacity:0;transform:translateY(10px);transition:opacity 0.3s ease,transform 0.3s ease;}
+  .oitem.shown{opacity:1;transform:translateY(0);}
+  .oitem:hover{border-color:#1a3550;}
+  .olabel{font-size:9px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:5px;}
+  .otext{font-size:11.5px;color:#b0c8e8;line-height:1.55;}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;padding:0.5rem 2rem 1.5rem;position:relative;z-index:4;border-top:0.5px solid #0a1a2e;margin-top:2px;}
+  .legend-title{width:100%;font-size:9px;color:#1e3550;letter-spacing:0.08em;text-transform:uppercase;padding-top:0.75rem;margin-bottom:2px;}
+  .li{display:flex;align-items:center;gap:6px;}
+  .ld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .ll{font-size:11px;color:#c0d4ee;letter-spacing:0.02em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="sc"></canvas>
+
+  <div class="topbar">
+    <img class="logo-img" src="data:image/png;base64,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" alt="Strive logo"/>
+    <span class="badge">Grade 8 · Common Core</span>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="stage" id="stage"></div>
+  <div class="hint" id="hint">Select a domain to explore its learning outcomes</div>
+  <div class="dpanel" id="dpanel"><div class="dscroll" id="dscroll"></div></div>
+
+  <div class="legend">
+    <div class="legend-title">Domains</div>
+    <div class="li"><div class="ld" style="background:#e8420a;"></div><span class="ll">The Number System</span></div>
+    <div class="li"><div class="ld" style="background:#00c896;"></div><span class="ll">Expressions &amp; Equations</span></div>
+    <div class="li"><div class="ld" style="background:#f5a623;"></div><span class="ll">Functions</span></div>
+    <div class="li"><div class="ld" style="background:#5b8fff;"></div><span class="ll">Geometry</span></div>
+    <div class="li"><div class="ld" style="background:#d44dff;"></div><span class="ll">Statistics &amp; Probability</span></div>
+  </div>
+</div>
+
+<script>
+const D=[
+  {id:"NS",name:"The Number System",code:"8.NS",
+   c:"#e8420a",cL:"#ff9060",cD:"#5a1200",cG:"#ff6030",sz:54,x:15,y:27,rings:false,
+   outcomes:[
+     {l:"Irrational numbers",t:"Know that numbers that are not rational exist; approximate them by rational numbers"},
+     {l:"Number line placement",t:"Use rational approximations of irrational numbers to locate them on a number line"},
+     {l:"Compare irrationals",t:"Compare the sizes of irrational numbers using rational approximations"},
+     {l:"Decimal expansions",t:"Understand that every number has a decimal expansion; convert repeating decimals to fractions"},
+   ]},
+  {id:"EE",name:"Expressions & Equations",code:"8.EE",
+   c:"#00c896",cL:"#7affd8",cD:"#003d28",cG:"#00e8a8",sz:76,x:50,y:20,rings:true,
+   outcomes:[
+     {l:"Integer exponents",t:"Know and apply the properties of integer exponents to generate equivalent numerical expressions"},
+     {l:"Square & cube roots",t:"Use square root and cube root symbols to represent solutions to equations of the form x²=p and x³=p"},
+     {l:"Evaluate radicals",t:"Evaluate square roots of small perfect squares and cube roots of small perfect cubes"},
+     {l:"Scientific notation",t:"Use numbers expressed in scientific notation and perform operations with scientific notation"},
+     {l:"Compare with sci. notation",t:"Choose units of appropriate size; interpret scientific notation generated by technology"},
+     {l:"Proportional relationships",t:"Graph proportional relationships; interpret unit rate as slope; compare two proportional relationships"},
+     {l:"Slope via similar triangles",t:"Use similar triangles to explain why slope m is the same between any two distinct points on a non-vertical line"},
+     {l:"Linear equations (1 var.)",t:"Solve linear equations in one variable including those with one solution, infinitely many, or no solutions"},
+     {l:"Systems of equations",t:"Understand that solutions to a system of two linear equations correspond to points of intersection of the graphs"},
+     {l:"Solve systems graphically",t:"Solve systems of two linear equations in two variables graphically and estimate solutions"},
+     {l:"Solve systems algebraically",t:"Solve systems of two linear equations algebraically using substitution and elimination"},
+     {l:"Real-world systems",t:"Solve real-world and mathematical problems leading to two linear equations in two variables"},
+   ]},
+  {id:"F",name:"Functions",code:"8.F",
+   c:"#f5a623",cL:"#ffe080",cD:"#5a2e00",cG:"#ffc040",sz:62,x:82,y:32,rings:false,
+   outcomes:[
+     {l:"Define a function",t:"Understand that a function is a rule that assigns exactly one output to each input"},
+     {l:"Function notation",t:"Use function notation; evaluate functions for inputs in their domains"},
+     {l:"Not a function",t:"Recognize that some relationships are not functions using the vertical line test and mappings"},
+     {l:"Compare functions",t:"Compare properties of two functions each represented algebraically, graphically, numerically, or verbally"},
+     {l:"Linear functions",t:"Interpret the equation y=mx+b as defining a linear function whose graph is a straight line"},
+     {l:"Non-linear examples",t:"Give examples of functions that are not linear, such as A=s² for the area of a square"},
+     {l:"Construct linear model",t:"Construct a function to model a linear relationship; determine rate of change and initial value"},
+     {l:"Interpret rate of change",t:"Interpret the rate of change and initial value of a linear function from a graph, table, or description"},
+     {l:"Analyze graphs",t:"Describe qualitatively the functional relationship between two quantities by analyzing a graph"},
+     {l:"Sketch graphs",t:"Sketch a graph that exhibits the qualitative features of a function described verbally"},
+   ]},
+  {id:"G",name:"Geometry",code:"8.G",
+   c:"#5b8fff",cL:"#aac8ff",cD:"#0a1a5a",cG:"#80aaff",sz:70,x:27,y:70,rings:false,
+   outcomes:[
+     {l:"Rotations",t:"Verify experimentally the properties of rotations — lines map to lines, angles and lengths are preserved"},
+     {l:"Reflections",t:"Verify experimentally the properties of reflections — lines map to lines, angles are preserved"},
+     {l:"Translations",t:"Verify experimentally the properties of translations — lines map to parallel lines, lengths preserved"},
+     {l:"Dilations",t:"Verify that a dilation takes a line not passing through the center to a parallel line and preserves angles"},
+     {l:"Congruence via rigid motions",t:"Understand that a 2D figure is congruent to another if one can be obtained from the other by rigid motions"},
+     {l:"Describe congruence",t:"Describe a sequence of rigid motions that exhibits congruence between two figures"},
+     {l:"Similarity via dilations",t:"Understand that a 2D figure is similar to another if one can be obtained by dilations and rigid motions"},
+     {l:"Angle sum of triangles",t:"Use informal arguments to establish that the angle sum of a triangle is 180°"},
+     {l:"Parallel line angles",t:"Describe angles formed when parallel lines are cut by a transversal; use properties in problems"},
+     {l:"Exterior angles",t:"Use the exterior angle theorem and angle relationships to find missing angle measures"},
+     {l:"Pythagorean theorem proof",t:"Explain a proof of the Pythagorean theorem and its converse"},
+     {l:"Apply Pythagorean theorem",t:"Apply the Pythagorean theorem to determine unknown side lengths in right triangles in real-world problems"},
+     {l:"Distance in coordinate plane",t:"Apply the Pythagorean theorem to find the distance between two points in a coordinate system"},
+     {l:"Volume: cone & cylinder",t:"Know the formulas for volumes of cones and cylinders; use them to solve real-world problems"},
+     {l:"Volume: sphere",t:"Know the formula for the volume of a sphere; use it to solve real-world and mathematical problems"},
+   ]},
+  {id:"SP",name:"Statistics & Probability",code:"8.SP",
+   c:"#d44dff",cL:"#f0a8ff",cD:"#3a0060",cG:"#e878ff",sz:54,x:70,y:72,rings:false,
+   outcomes:[
+     {l:"Construct scatter plots",t:"Construct scatter plots for bivariate measurement data; describe patterns of association"},
+     {l:"Interpret scatter plots",t:"Identify clustering, outliers, positive/negative association, and linear/non-linear association"},
+     {l:"Line of best fit",t:"Know that straight lines are widely used to model relationships between two quantitative variables"},
+     {l:"Assess line of fit",t:"Informally assess the model fit by judging the closeness of data points to the line"},
+     {l:"Linear model equation",t:"Use the equation of a linear model to solve problems in the context of bivariate measurement data"},
+     {l:"Interpret slope & intercept",t:"Interpret the slope and intercept of a linear model in the context of the data"},
+     {l:"Categorical data tables",t:"Understand that patterns of association can be seen in bivariate categorical data using two-way tables"},
+     {l:"Relative frequencies",t:"Construct and interpret a two-way table; use relative frequencies to describe possible associations"},
+   ]},
+];
+
+let active=null;
+
+function stars(canvas){
+  const par=canvas.parentElement;
+  const W=par.offsetWidth||780, H=par.scrollHeight||900;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+  const rnd=()=>Math.random();
+  for(let i=0;i<500;i++){
+    const x=rnd()*W,y=rnd()*H,r=rnd()*1.3+0.15,a=rnd()*0.8+0.2;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${180+rnd()*70},${200+rnd()*55},255,${a})`;ctx.fill();
+  }
+  for(let i=0;i<60;i++){
+    const x=rnd()*W,y=rnd()*H,r=rnd()*0.7+0.15;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,220,160,${rnd()*0.65+0.3})`;ctx.fill();
+  }
+  for(let i=0;i<14;i++){
+    const x=rnd()*W,y=rnd()*H,r=rnd()*2+1;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(230,240,255,${rnd()*0.55+0.5})`;ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,r*3.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(180,210,255,0.04)';ctx.fill();
+  }
+}
+
+function makeSVG(d){
+  const s=d.sz,id="pl"+d.id;
+  const W=s*2+90,H=s*2+90,cx=W/2,cy=H/2,r=s;
+  const defs=`<defs>
+    <radialGradient id="g${id}" cx="32%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="${d.cL}"/>
+      <stop offset="38%" stop-color="${d.cG}"/>
+      <stop offset="100%" stop-color="${d.cD}"/>
+    </radialGradient>
+    <radialGradient id="sh${id}" cx="68%" cy="72%" r="52%">
+      <stop offset="0%" stop-color="${d.cD}" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="${d.cD}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hl${id}" cx="28%" cy="24%" r="42%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="cl${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+  </defs>`;
+  const sphere=`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#g${id})"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#sh${id})"/>
+    <g clip-path="url(#cl${id})">
+      <ellipse cx="${cx-r*0.1}" cy="${cy+r*0.2}" rx="${r*0.8}" ry="${r*0.11}" fill="${d.c}" opacity="0.22"/>
+      <ellipse cx="${cx+r*0.05}" cy="${cy-r*0.28}" rx="${r*0.65}" ry="${r*0.08}" fill="${d.cL}" opacity="0.15"/>
+      <ellipse cx="${cx-r*0.15}" cy="${cy+r*0.5}" rx="${r*0.55}" ry="${r*0.07}" fill="${d.c}" opacity="0.16"/>
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#hl${id})"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" stroke="${d.cG}" stroke-width="0.5" fill="none" opacity="0.5"/>`;
+  if(d.rings){
+    const tf=`rotate(-20,${cx},${cy})`;
+    const rx1=r*1.6,ry1=r*0.3,rx2=r*1.85,ry2=r*0.37,rx3=r*2.05,ry3=r*0.43;
+    const backRing=`<ellipse cx="${cx}" cy="${cy}" rx="${rx1}" ry="${ry1}" fill="none" stroke="${d.cG}" stroke-width="4" opacity="0.14" transform="${tf}"/>`;
+    const frontRings=`
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx3}" ry="${ry3}" fill="none" stroke="${d.c}" stroke-width="1.5" opacity="0.13" transform="${tf}"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx2}" ry="${ry2}" fill="none" stroke="${d.cL}" stroke-width="7" opacity="0.18" transform="${tf}"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx1}" ry="${ry1}" fill="none" stroke="${d.cG}" stroke-width="4.5" opacity="0.3" transform="${tf}"/>`;
+    return `<svg class="psvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}${backRing}${sphere}${frontRings}</svg>`;
+  }
+  return `<svg class="psvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}${sphere}</svg>`;
+}
+
+function build(){
+  const stage=document.getElementById("stage");
+  stage.innerHTML="";
+  const W=stage.offsetWidth||780,H=stage.offsetHeight||440;
+  D.forEach(d=>{
+    const wrap=document.createElement("div");
+    wrap.className="pw"; wrap.id="pw_"+d.id;
+    wrap.style.left=(d.x/100*W)+"px";
+    wrap.style.top=(d.y/100*H)+"px";
+    wrap.innerHTML=makeSVG(d);
+    const lbl=document.createElement("div");
+    lbl.className="plabel"; lbl.style.color=d.c;
+    lbl.textContent=d.name;
+    wrap.appendChild(lbl);
+    wrap.addEventListener("click",()=>sel(d.id));
+    stage.appendChild(wrap);
+  });
+}
+
+function sel(id){
+  if(active===id){
+    active=null;
+    document.querySelectorAll(".pw").forEach(p=>{p.classList.remove("active","dimmed");});
+    document.getElementById("dpanel").classList.remove("open");
+    document.getElementById("hint").style.display="block";
+    return;
+  }
+  active=id;
+  document.querySelectorAll(".pw").forEach(p=>{
+    const isA=p.id==="pw_"+id;
+    p.classList.toggle("active",isA);
+    p.classList.toggle("dimmed",!isA);
+  });
+  const d=D.find(x=>x.id===id); if(!d) return;
+  document.getElementById("hint").style.display="none";
+  const cols=d.outcomes.length>=4?2:1;
+  document.getElementById("dscroll").innerHTML=`
+    <div class="dhead">
+      <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="${d.c}"/></svg>
+      <div class="dtitle">${d.name}</div>
+      <div class="dcount">&nbsp;· ${d.outcomes.length} outcomes</div>
+      <div class="dcode" style="color:${d.c};">${d.code}</div>
+    </div>
+    <div class="ogrid" style="grid-template-columns:${cols===2?"1fr 1fr":"1fr"};">
+      ${d.outcomes.map((o,i)=>`
+        <div class="oitem" id="oi${i}">
+          <div class="olabel" style="color:${d.c};">${o.l}</div>
+          <div class="otext">${o.t}</div>
+        </div>`).join("")}
+    </div>`;
+  const panel=document.getElementById("dpanel");
+  panel.classList.remove("open");
+  void panel.offsetHeight;
+  panel.classList.add("open");
+  d.outcomes.forEach((_,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById("oi"+i);
+      if(el) el.classList.add("shown");
+    },100+i*40);
+  });
+  setTimeout(()=>{
+    stars(document.getElementById("sc"));
+  },600);
+}
+
+function init(){
+  stars(document.getElementById("sc"));
+  build();
+}
+window.addEventListener("load",init);
+window.addEventListener("resize",()=>{stars(document.getElementById("sc"));build();});
+</script>
+</body>
+</html>
